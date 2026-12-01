@@ -1,194 +1,79 @@
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
-import 'counter_display.dart';
-import 'counter_buttons.dart';
+import 'controllers/counter_controller.dart';
+import 'pages/obx_counter_page.dart';
+import 'pages/getbuilder_counter_page.dart';
 
 void main() {
   runApp(const CounterApp());
 }
 
-// ROOT APPLICATION
-class CounterApp extends StatefulWidget {
+class CounterApp extends StatelessWidget {
   const CounterApp({super.key});
 
   @override
-  State<CounterApp> createState() => _CounterAppState();
-}
-
-class _CounterAppState extends State<CounterApp> {
-  bool _isCounterMounted = true;
-
-  // Mengatur pemasangan dan pelepasan widget counter.
-  // Digunakan untuk membuktikan initState dan dispose.
-  void _toggleCounter() {
-    setState(() {
-      _isCounterMounted = !_isCounterMounted;
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return GetMaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Counter App',
+      title: 'Counter App GetX',
+
       theme: ThemeData(
+        useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF304FFE),
         ),
-        useMaterial3: true,
+        scaffoldBackgroundColor: const Color(0xFFF3F5FA),
       ),
-      home: Scaffold(
-        backgroundColor: const Color(0xFFF3F5FA),
-        appBar: AppBar(
-          title: const Text(
-            'Counter App',
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          centerTitle: true,
-          backgroundColor: Colors.white,
-          actions: [
-            IconButton(
-              tooltip: _isCounterMounted
-                  ? 'Uji dispose'
-                  : 'Buka kembali counter',
-              onPressed: _toggleCounter,
-              icon: Icon(
-                _isCounterMounted
-                    ? Icons.close
-                    : Icons.refresh,
-              ),
-            ),
-          ],
-        ),
 
-        body: _isCounterMounted
-            ? const CounterPage()
-            : Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.power_off_rounded,
-                      size: 65,
-                      color: Colors.blueGrey,
-                    ),
-                    const SizedBox(height: 15),
-                    const Text(
-                      'Widget Counter sedang ditutup',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 15),
-                    FilledButton.icon(
-                      onPressed: _toggleCounter,
-                      icon: const Icon(Icons.refresh),
-                      label: const Text('Buka Kembali Counter'),
-                    ),
-                  ],
-                ),
-              ),
-      ),
+      // Mendaftarkan controller agar bisa digunakan
+      // oleh kedua halaman.
+      initialBinding: BindingsBuilder(() {
+        Get.put(CounterController());
+      }),
+
+      home: const CounterHomePage(),
     );
   }
 }
 
-// HALAMAN COUNTER
-class CounterPage extends StatefulWidget {
-  const CounterPage({super.key});
-
-  @override
-  State<CounterPage> createState() => _CounterPageState();
-}
-
-class _CounterPageState extends State<CounterPage> {
-  int _counter = 0;
-
-  // WIDGET LIFECYCLE: INIT STATE
-  @override
-  void initState() {
-    super.initState();
-
-    print('Counter dimulai');
-  }
-
-  // FUNGSI TAMBAH
-  void _tambahCounter() {
-    setState(() {
-      _counter++;
-    });
-  }
-
-  // FUNGSI KURANG
-  void _kurangCounter() {
-    if (_counter <= 0) {
-      return;
-    }
-
-    setState(() {
-      _counter--;
-    });
-  }
-
-  // FUNGSI RESET
-  void _resetCounter() {
-    setState(() {
-      _counter = 0;
-    });
-  }
-
-  // WIDGET LIFECYCLE: DISPOSE
-  @override
-  void dispose() {
-    print('Counter ditutup');
-
-    super.dispose();
-  }
+class CounterHomePage extends StatelessWidget {
+  const CounterHomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text(
+            'Counter App - GetX',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          centerTitle: true,
+          backgroundColor: Colors.white,
+
+          bottom: const TabBar(
+            tabs: [
+              Tab(
+                icon: Icon(Icons.bolt),
+                text: 'Obx',
+              ),
+              Tab(
+                icon: Icon(Icons.refresh),
+                text: 'GetBuilder',
+              ),
+            ],
+          ),
+        ),
+
+        body: const TabBarView(
           children: [
-            const Text(
-              'Aplikasi Penghitung Angka',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-            const SizedBox(height: 30),
-
-            // PASSING DATA KE COUNTER DISPLAY
-            CounterDisplay(
-              counter: _counter,
-            ),
-
-            const SizedBox(height: 35),
-
-            // PASSING CALLBACK KE COUNTER BUTTONS
-            CounterButtons(
-              onAdd: _tambahCounter,
-              onSubtract: _kurangCounter,
-              onReset: _resetCounter,
-            ),
-
-            const SizedBox(height: 25),
-
-            const Text(
-              'Nilai counter tidak dapat kurang dari 0',
-              style: TextStyle(
-                color: Colors.blueGrey,
-                fontSize: 12,
-              ),
-            ),
+            ObxCounterPage(),
+            GetBuilderCounterPage(),
           ],
         ),
       ),

@@ -2,11 +2,11 @@
 import 'package:flutter/material.dart';
 
 class CounterDisplay extends StatelessWidget {
-  final int counter;
+  final int value;
 
   const CounterDisplay({
     super.key,
-    required this.counter,
+    required this.value,
   });
 
   @override
@@ -41,7 +41,7 @@ class CounterDisplay extends StatelessWidget {
           ),
           const SizedBox(height: 15),
           Text(
-            '$counter',
+            '$value',
             style: const TextStyle(
               fontSize: 64,
               fontWeight: FontWeight.bold,
